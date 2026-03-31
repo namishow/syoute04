@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本史探究 小テスト：ヤマト政権と古墳</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto+Sans+JP', sans-serif;
+            background-color: #fff7ed; /* 古墳の土をイメージした薄い茶色 */
+        }
+        .quiz-card {
+            max-width: 650px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 4px solid #fed7aa;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid #f3f4f6;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.01);
+            border-color: #f97316;
+            background-color: #fff7ed;
+        }
+        .correct {
+            background-color: #22c55e !important;
+            color: white !important;
+            border-color: #16a34a !important;
+        }
+        .incorrect {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+        #progress-bar {
+            transition: width 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="quiz-card w-full">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-orange-900 tracking-tight">ヤマト政権と古墳 攻略</h1>
+            <div class="h-1.5 w-24 bg-orange-500 mx-auto mt-2 rounded-full"></div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="mb-6">
+            <div class="flex justify-between items-end mb-2">
+                <span id="q-count" class="text-sm font-bold text-orange-700">第 1 問 / 10</span>
+                <span id="current-score" class="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded">Score: 0</span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden border border-gray-200">
+                <div id="progress-bar" class="bg-orange-500 h-full w-0"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="quiz-area">
+            <div id="question-text" class="text-lg font-bold text-gray-800 mb-8 leading-relaxed min-h-[4rem]">
+                読み込み中...
+            </div>
+            <div id="options-grid" class="grid grid-cols-1 gap-4"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+            <div class="mb-6">
+                <span class="text-6xl" id="result-emoji">🏺</span>
+            </div>
+            <h2 class="text-4xl font-black text-gray-900 mb-2">結果発表</h2>
+            <p id="final-score" class="text-2xl font-bold text-orange-600 mb-6"></p>
+            <div id="evaluation-msg" class="text-gray-600 mb-8 px-4 leading-relaxed"></div>
+            <button onclick="location.reload()" class="bg-orange-600 text-white px-10 py-4 rounded-2xl font-bold text-xl hover:bg-orange-700 shadow-lg transform transition active:scale-95">
+                もう一度挑戦
+            </button>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback" class="mt-8 opacity-0 transition-opacity duration-300 text-center font-bold text-lg"></div>
+    </div>
+
+    <!-- Audio Effects -->
+    <audio id="sfx-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sfx-incorrect" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+
+    <script>
+        const questions = [
+            {
+                q: "3世紀後半、奈良県に築造された定型化した最古級の前方後円墳で、ヤマト政権の成立を示すとされる古墳は？",
+                o: ["大仙陵古墳", "箸墓古墳", "岩戸山古墳", "稲荷山古墳"],
+                a: 1
+            },
+            {
+                q: "古墳時代前期（4世紀）の古墳に見られる、天井から棺を納めるための内部構造は何ですか？",
+                o: ["横穴式石室", "竪穴式石室", "横穴墓", "石棚付石室"],
+                a: 1
+            },
+            {
+                q: "古墳時代中期の副葬品において、前期の「呪術的なもの」に代わって増加したものは？",
+                o: ["三角縁神獣鏡", "勾玉", "鉄製武器・馬具", "須恵器"],
+                a: 2
+            },
+            {
+                q: "5世紀の「倭の五王」が朝貢し、朝鮮半島での地位を認めさせようとした中国の王朝は？",
+                o: ["魏", "南朝（宋など）", "唐", "隋"],
+                a: 1
+            },
+            {
+                q: "「倭の五王」の「武」にあたるとされ、稲荷山古墳出土の鉄剣銘にある「ワカタケル大王」と同一人物とされるのは？",
+                o: ["聖徳太子", "雄略天皇", "天智天皇", "仁徳天皇"],
+                a: 1
+            },
+            {
+                q: "6世紀後半に広まった、有力農民層の家族を納めるための小規模な古墳の集まりを何といいますか？",
+                o: ["前方後円墳", "群集墳", "八角墳", "装飾古墳"],
+                a: 1
+            },
+            {
+                q: "古墳時代後期に普及した、追葬（追加の埋葬）が可能な石室の構造を何といいますか？",
+                o: ["竪穴式石室", "横穴式石室", "石棺墓", "土壙墓"],
+                a: 1
+            },
+            {
+                q: "大陸から伝わった技術で作られた、高温で焼かれた灰色で硬い陶質土器は何ですか？",
+                o: ["土師器", "須恵器", "弥生土器", "縄文土器"],
+                a: 1
+            },
+            {
+                q: "6世紀に百済から日本へ「儒教」を伝えるために来日した専門家たちを何と呼びますか？",
+                o: ["五経博士", "遣隋使", "防人", "比丘尼"],
+                a: 0
+            },
+            {
+                q: "熊本県（江田船山古墳）や埼玉県（稲荷山古墳）から出土した鉄剣に銘文が刻まれていたことは、何を示していますか？",
+                o: ["文字（漢字）の使用", "仏教の普及", "稲作の開始", "青銅器の祭祀"],
+                a: 0
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let isLocked = false;
+
+        function renderQuestion() {
+            const data = questions[currentIndex];
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('q-count').innerText = `第 ${currentIndex + 1} 問 / ${questions.length}`;
+            document.getElementById('current-score').innerText = `Score: ${score}`;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / questions.length) * 100}%`;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            data.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl font-bold text-gray-700 shadow-sm bg-gray-50';
+                btn.innerText = opt;
+                btn.onclick = () => handleSelect(i);
+                grid.appendChild(btn);
+            });
+            document.getElementById('feedback').style.opacity = 0;
+            isLocked = false;
+        }
+
+        function handleSelect(idx) {
+            if (isLocked) return;
+            isLocked = true;
+
+            const correct = questions[currentIndex].a;
+            const btns = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+
+            if (idx === correct) {
+                btns[idx].classList.add('correct');
+                score++;
+                feedback.innerText = "正解！ 素晴らしい知識です！";
+                feedback.className = "mt-8 text-center font-bold text-lg text-green-600 opacity-100";
+                document.getElementById('sfx-correct').play().catch(()=>{});
+            } else {
+                btns[idx].classList.add('incorrect');
+                btns[correct].classList.add('correct');
+                feedback.innerText = `残念... 正解は「${questions[currentIndex].o[correct]}」です。`;
+                feedback.className = "mt-8 text-center font-bold text-lg text-red-600 opacity-100";
+                document.getElementById('sfx-incorrect').play().catch(()=>{});
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < questions.length) {
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 1800);
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-area').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('final-score').innerText = `${questions.length}問中 ${score}問 正解`;
+            
+            const msg = document.getElementById('evaluation-msg');
+            const emoji = document.getElementById('result-emoji');
+            const ratio = score / questions.length;
+            
+            if (ratio === 1) {
+                emoji.innerText = "👑";
+                msg.innerText = "完璧です！ヤマト政権の成立から外交まで完全にマスターしていますね。";
+            } else if (ratio >= 0.8) {
+                emoji.innerText = "🌟";
+                msg.innerText = "素晴らしい成績です！古墳の変遷や副葬品の変化もバッチリですね。";
+            } else {
+                emoji.innerText = "🏺";
+                msg.innerText = "まずは基本を復習しましょう。特に「前期・中期・後期」の違いを整理するのがコツです！";
+            }
+        }
+
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
